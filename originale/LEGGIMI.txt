@@ -1,0 +1,17 @@
+APP FILAMENTI
+=============
+Un'app per tenere l'inventario delle bobine di filamento 3D, con i dati nel TUO Google Sheet.
+
+Per cominciare apri GUIDA.pdf: spiega tutto passo passo (circa 20 minuti, da computer con Chrome).
+
+Cosa c'e' qui:
+  GUIDA.pdf          Le istruzioni
+  filamenti.html     L'app (un unico file)
+  Code.gs            Lo script da incollare nel tuo Google Sheet
+  modello-sheet.csv  La tabella vuota con le colonne giuste da importare in Fogli Google
+
+Privacy: questi file non contengono dati personali, indirizzi o password. I tuoi dati restano
+nel tuo Google Sheet. Non condividere mai l'URL del tuo script e il tuo token: sono la chiave del tuo Sheet.
+
+Le informazioni sui filamenti vengono da Open Filament Database (licenza MIT).
+App creata con l'aiuto di Claude (Anthropic), fornita cosi' com'e', senza garanzie.

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>PictoPrint Filamenti</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Filamenti">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><h1>PictoPrint Filamenti<span id="ver">v1.0-alpha</span> <span><span id="st"></span> <button id="bp">📍 Posizioni</button> <button id="bt">📊</button> <button id="rf">↻</button> <button id="bu">↶</button> <button id="bs">⚙</button> <button class="p" id="ba" style="font-weight:600;padding:8px 14px">+ Aggiungi bobina</button></span></h1>
+<input id="q" placeholder="Cerca marca, colore, materiale, posizione…" type="search"></header>
+<div id="fl" style="padding:0 14px"><div class="row" id="cf"></div><div class="row" id="ch"></div><div class="row" id="ty"></div><div class="row" id="pr"></div>
+<div class="row" id="vr"><button data-v="g2">▦ 2</button><button data-v="g3">▦ 3</button><button data-v="el">☰ Elenco</button><button data-v="mi">≡ Minimal</button><button data-v="s">▭ Schede</button>
+<select id="so"><option value="marca">Ordina: marca</option><option value="materiale">Ordina: materiale</option><option value="colore">Ordina: colore</option><option value="posizione">Ordina: posizione</option><option value="meno">Ordina: meno rimasto</option></select></div></div>
+<main id="g"></main>
+<dialog id="dq"><p id="qt"></p><button class="p" id="qy">Sì</button> <button id="qn">No</button></dialog>
+<dialog id="ds"><b>Impostazioni</b><div class="f"><div class="w"><label>URL Google Sheet (Apps Script) – facoltativo</label><input id="u"></div><div class="w"><label>Token</label><input id="tk"></div></div>
+<div class="m">Colore dello sfondo</div><div class="row" id="th"></div><div id="bk" class="m"></div><p><button id="fx">Compila colori HEX e dati mancanti</button></p><p><button id="cl">Copia link di configurazione (per altri dispositivi)</button></p><p><button id="cp">Copia tutti i dati (backup CSV)</button></p><textarea id="cb" style="display:none;width:100%;height:110px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px"></textarea><p><button id="rst">Reimposta dati iniziali</button></p><p><button class="p" id="sv">Salva e ricarica</button> <button onclick="ds.close()">Chiudi</button></p></dialog>
+<dialog id="dst"><b>Statistiche</b><div id="sb"></div><p><button class="p" onclick="dst.close()">Chiudi</button></p></dialog>
+<dialog id="dd"><div id="db"></div><p><button class="p" onclick="dd.close()">Chiudi</button></p></dialog>
+<dialog id="dps"><b>Posizioni magazzino</b><div class="f"><div class="w"><label>Nuova posizione (es. Scaffale A, Cassetto 2)</label><input id="pn"></div></div><button class="p" id="pa">Aggiungi posizione</button><div id="pl" class="m" style="margin-top:10px"></div><p><button onclick="dps.close()">Chiudi</button></p></dialog>
+<dialog id="dn"><b id="dt"></b><div id="top" style="position:sticky;top:-14px;background:var(--bg);z-index:3;padding:6px 0"><div id="inf" class="m"></div><div id="sg" style="max-height:30vh;overflow:auto"></div></div><div class="f" id="ff"></div><p><button class="p" id="ok">Salva</button> <button onclick="dn.close()">Annulla</button></p></dialog>
+<script src="ofd.js"></script>
+<script src="app.js"></script>
+</body></html>
