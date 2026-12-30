@@ -1,7 +1,7 @@
 /* PictoPrint Filamenti v1.0-alpha - logica dell'app.
    Basata sull'app sorgente "App Filamenti" (vedi cartella originale/), stesso comportamento.
    Dati dei filamenti: Open Filament Database (licenza MIT), nel file ofd.js. */
-const APP_VERSION='v1.0-alpha';
+const APP_VERSION='v1.1';
 const $=id=>document.getElementById(id),LS=localStorage;
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const FIELDS=[['Marca','marca'],['Materiale','materiale'],['Tipo','tipo'],['Colore','colore'],['Ø diametro (mm)','ø'],['Peso bobina (g)','peso bobina g'],['Filamento rimasto (g)','filamento rimasto g'],['Tipo bobina','tipo bobina'],['Posizione magazzino','posizione magazzino'],['Note','note'],['Allarme sotto (g)','allarme g'],['Peso bobina vuota (g)','peso vuota g']];
@@ -12,8 +12,8 @@ const hk=h=>{const n=norm(h);return!n||/diam/.test(n)?'ø':n},col=k=>H.findIndex
 (()=>{const m=location.hash.match(/u=([^&]+)&t=(.+)$/);if(m){LS.u=decodeURIComponent(m[1]);LS.t=decodeURIComponent(m[2]);cfg.u=LS.u;cfg.t=LS.t;history.replaceState(null,'',location.pathname)}})();
 const TARE={"jessie": 182, "chckx": 145, "filacube": 250, "biqu": 250, "addnorth": 238, "isanmate": 143, "jayo": 250, "polylite": 140, "l3d": 210, "duramic3d": 145, "1233d": 216, "3dhojor": 250, "layerworkssolutions": 250, "anycubic": 125, "cookiecad": 250, "ameleis": 250, "lovoon": 200, "nexaforge": 250, "hobbylobby": 250, "smartprint": 180, "prusament": 200, "slic3d": 115, "iiidmax": 250, "sunlu": 250, "esun3d": 140, "marswork": 175, "panchroma": 145, "stronghero3d": 250, "siddament": 250, "kexcelled": 250, "professionallab": 180, "cc3d": 250, "ziro3d": 250, "3dfuel": 250, "3dfox": 250, "3do": 220, "voxelab": 250, "spectrum": 250, "smartmaterials3d": 250, "patroneg": 250, "printedsolid": 166, "iemai": 250, "giantarm": 250, "snapmaker": 148, "3de": 250, "3dprintingcanada": 149, "polymaker": 140, "ambrosia": 130, "bambulab": 250, "formfutura": 165, "rosa3dfilaments": 250, "kingroon": 250, "unitak3d": 217, "azurefilm": 164, "landu": 250, "elegoo": 250, "yoopai": 180, "geeetech": 250, "hatchbox": 244, "artillery": 155, "fremover": 250, "inland": 144, "creality": 250, "tecbears": 157, "fiberon": 250, "qiditech": 245, "renkforce": 126, "sakata3d": 250};const DM={pla:1.24,petg:1.27,abs:1.04,asa:1.07,tpu:1.21,pc:1.2,pp:.9,pmma:1.18,polyester:1.3};
 const len=(r,l)=>{const d=+g(r,'ø')||1.75;return Math.round(l/(DM[norm(g(r,'materiale')).split(' ')[0]]||1.24)/(Math.PI*(d/2)**2))};
-const TIPI=['Plastica grande','Cartone grande','Bambu grande','Altro'];
-const tareFor=t=>t==='Bambu grande'?(TARE.bambulab||250):t==='Plastica grande'?(LS.tp||''):t==='Cartone grande'?(LS.tc||''):'';
+const TIPI_OLD=['Plastica grande','Cartone grande','Bambu grande','Altro'];
+const tareFor=t=>{const x=(window.TIPI_L||[]).find(o=>o.nome===t);if(x&&x.peso!=='')return x.peso;return t==='Bambu grande'?(TARE.bambulab||250):t==='Plastica grande'?(LS.tp||''):t==='Cartone grande'?(LS.tc||''):''};
 const TH={PictoPrint:['#111111','#1c1c1c','#333333','#f2f2f2','#9a9a9a','#f5c400','#5a2420'],Verde:['#141a17','#1d2521','#2f3a35','#e6ebe7','#93a09a','#5fcf8f','#5a2420'],Blu:['#0f1520','#172131','#273449','#e4ebf7','#8a9ab5','#7fb0ff','#5a2a2a'],Ambra:['#1a150d','#241d12','#3a2f1c','#f3eadb','#b3a07e','#ffb43b','#5a2a1c'],Viola:['#17121f','#201a2c','#33294a','#ece6f6','#a396bd','#b99bff','#5a2438'],Grafite:['#131313','#1c1c1c','#2e2e2e','#e8e8e8','#9a9a9a','#e8e8e8','#5a2420']};
 function theme(n){const t=TH[n]||TH.PictoPrint;['--bg','--card','--line','--ink','--mut','--acc','--red'].forEach((k,i)=>document.documentElement.style.setProperty(k,t[i]));document.querySelector('meta[name=theme-color]').content=t[0];LS.th=n;renderTh()}
 function renderTh(){$('th').innerHTML=Object.entries(TH).map(([n,t])=>`<button class="co ${(LS.th||'PictoPrint')===n?'on':''}" data-th="${n}" title="${n}" style="background:linear-gradient(135deg,${t[0]} 50%,${t[5]} 50%)"></button>`).join('')}
@@ -47,7 +47,7 @@ function ingest(v){H=v[0].map(String);R=v.slice(1).map((x,i)=>({v:x,row:i+2})).f
  if(!cfg.u)EXTRA.forEach(e=>{if(col(norm(e))<0)H.push(e)});const hi=col('colore hex');if(hi>=0)R.forEach(r=>{let x=r.v[hi];if(Array.isArray(x))x=x[0];r.v[hi]=okhex(x)?x:''})}
 const save=()=>{if(!cfg.u)LS.fil=JSON.stringify([H,...R.map(r=>r.v)])};
 function autohex(){const i=col('colore hex'),bk=x=>norm(x).replace(/ /g,'');R.forEach(r=>{if(r.v[i])return;const s=suggest(g(r,'marca'),g(r,'materiale'),g(r,'tipo'),g(r,'colore'))[0];if(s&&s.s>=12&&s.o[4]&&bk(s.o[0])===bk(g(r,'marca')))r.v[i]=s.o[4]})}
-async function load(){$('st').textContent='…';
+async function load(){$('st').textContent='…';await loadTipi();
  try{ingest(cfg.u?(await api()).values:(JSON.parse(LS.fil||'null')||DEMO));if(!cfg.u&&!LS.fil){autohex();save()}$('st').textContent=cfg.u?'sync ✓':'sul telefono';const n=await fillBlanks();if(n)$('st').textContent+=' · '+n+' completate'}catch(e){ingest(DEMO);$('st').textContent='offline'}draw()}
 async function fillBlanks(){const i=col('filamento rimasto g');if(i<0)return 0;let n=0;
  for(const r of R){const v=r.v[i],s=String(v??'').trim(),p=parseFloat(s.replace(',','.'));let nv=null;
@@ -69,7 +69,7 @@ $('bu').onclick=async()=>{const op=U.pop();if(!op)return;
 /* gruppi */
 const gk=r=>['marca','materiale','tipo','colore','ø','peso bobina g'].map(k=>norm(g(r,k))).join('|');
 function groups(){const m={};R.forEach(r=>{(m[gk(r)]=m[gk(r)]||[]).push(r)});return m}
-function spool(r,w,l){const p=Math.max(0,Math.min(1,l/w)),tb=norm(g(r,'tipo bobina')),
+function spool(r,w,l){const p=Math.max(0,Math.min(1,l/w)),tb=norm(((window.TIPI_L||[]).find(o=>o.nome===g(r,'tipo bobina'))||{}).mat||'')+' '+norm(g(r,'tipo bobina')),
  fl=tb.includes('cartone')?'#b18a5c':tb.includes('plastica')?'#2c3330':tb.includes('bambu')?'#aeb4b1':'#8b948f',r0=16,R0=44,rr=Math.sqrt(r0*r0+p*(R0*R0-r0*r0));
  return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="${fl}"/><circle cx="50" cy="50" r="${R0}" fill="#0002"/>${p>0?`<circle cx="50" cy="50" r="${rr}" fill="${dc(r)}" stroke="#0003"/>`:''}<circle cx="50" cy="50" r="${r0}" fill="${fl}"/><circle cx="50" cy="50" r="6" fill="var(--bg)"/></svg>`}
 function draw(){const q=norm($('q').value),G=groups();
@@ -87,7 +87,7 @@ function draw(){const q=norm($('q').value),G=groups();
  if(trash){$('g').className='s';$('g').innerHTML=tr.filter(ok).map(r=>`<div class="c" style="grid-template-columns:1fr auto"><div><b>${g(r,'marca')} - ${g(r,'colore')}</b><div class="m">${ml(r)} · bobina finita</div></div><button data-rs="${r.row}">Ripristina</button></div>`).join('')||'<p class="m">Cestino vuoto.</p>';return}
  const card=([k,a])=>{const r=a.find(x=>x.row===sel[k])||a[0],w=num(r,'peso bobina g')||1000,l=num(r,'filamento rimasto g'),thr=Math.max(...a.map(x=>num(x,'allarme g'))),red=thr>0&&num(a[0],'filamento rimasto g')<thr;
   return `<div class="c ${red?'red':''}" data-k="${k}">${a.length>1?`<span class="n">×${a.length}</span>`:''}<div class="sp">${spool(r,w,l)}</div><div><b>${g(r,'marca')} - ${g(r,'colore')}</b>
-  <div class="m"><span class="sw" style="background:${dc(r)}"></span>${ml(r)} · ${g(r,'ø')} mm</div><div class="m">${g(r,'tipo bobina')}${g(r,'posizione magazzino')?' · '+g(r,'posizione magazzino'):''}${thr?' · ⏰ '+thr+' g':''}</div>
+  <div class="m"><span class="sw" style="background:${dc(r)}"></span>${ml(r)} · ${g(r,'ø')} mm</div><div class="m">${g(r,'tipo bobina')}${g(r,'posizione magazzino')?' · '+g(r,'posizione magazzino'):''}${thr?' · ⏰ '+thr+' g':''}</div>${idTag(r)}
   ${a.length>1?a.map(x=>`<span class="ch ${x===r?'on':''}" data-sl="${x.row}">${num(x,'filamento rimasto g')} g${g(x,'posizione magazzino')?' · '+g(x,'posizione magazzino'):''}</span>`).join(''):''}
   ${a.length>1?`<div class="m"><b>${a.length} bobine</b> · ${a.reduce((t,x)=>t+num(x,'filamento rimasto g'),0)} g in tutto</div>`:''}<div><b class="l">${l}</b> / ${w} g (${Math.round(l/w*100)}%) · ≈ ${len(r,l)} m</div><input type="range" min="0" max="${w}" step="10" value="${l}" data-rg="${r.row}">
   ${g(r,'note')?`<div class="m">${g(r,'note')}</div>`:''}<button data-ed="${r.row}">Modifica</button></div></div>`};render(act.filter(([k,a])=>ok(a[0])&&posOk(a)),card,act)}
@@ -121,18 +121,18 @@ on('click',e=>{const t=e.target,d=t.dataset;const o=t.closest('[data-o]');if(o){
 $('cf').onclick=e=>{const f=e.target.dataset.f;if(f){cf=cf===f?'':f;draw()}};
 $('ch').onclick=e=>{const d=e.target.dataset;if(d.t){trash=!trash}else if(d.m){mat=d.m;ty='';trash=false}draw()};$('q').oninput=draw;
 /* form nuovo / modifica */
-function form(r){const val=k=>$('ff').querySelector(`[data-k="${k}"]`);$('dt').textContent=r?'Modifica bobina':'Nuova bobina';
+function form(r){const val=k=>$('ff').querySelector(`[data-k="${k}"]`);$('dt').textContent=r?'Modifica bobina'+(g(r,'id')?' · '+g(r,'id'):''):'Nuova bobina';
  const init=r?dc(r):'#999999',cur=r?String(g(r,'tipo bobina')):'';
  const grp=r?R.filter(x=>gk(x)===gk(r)&&(num(x,'filamento rimasto g')>0||x===r)).sort((x,y)=>num(y,'filamento rimasto g')-num(x,'filamento rimasto g')):[];
  const ps=(v,at)=>`<select ${at} style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)"><option value="">— nessuna —</option>${[...allPos(),...(v&&!allPos().includes(String(v))?[v]:[])].map(o=>`<option ${String(o)===String(v)?'selected':''}>${o}</option>`).join('')}</select>`;
  const posField=(r,grp)=>grp.length>1?grp.map((x,j)=>`<div style="margin-top:4px"><span class="m">Bobina ${j+1} · ${num(x,'filamento rimasto g')} g</span>${ps(g(x,'posizione magazzino'),'data-pos="'+x.row+'"')}</div>`).join(''):ps(r?g(r,'posizione magazzino'):'','data-k="posizione magazzino"');
- const sel=v=>`<select data-k="tipo bobina" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)">${r?'':'<option value="">Scegli…</option>'}${[...TIPI,...(cur&&!TIPI.includes(cur)?[cur]:[])].map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
+ const sel=v=>tipoGrid(v);
  $('ff').innerHTML=FIELDS.map(([l,k],i)=>`<div class="${i>=7?'w':''}"><label>${l}</label>${k==='tipo bobina'?sel(cur):k==='posizione magazzino'?posField(r,grp):`<input data-k="${k}" value="${r?g(r,k):k==='ø'?1.75:k.startsWith('peso b')&&!k.includes('vuota')?1000:''}">`}</div>`).join('')
   +`<div class="w"><label>Colore fisico (tocca il riquadro per sceglierlo, oppure scrivi il codice HEX)</label><div style="display:flex;gap:8px"><label id="cw" style="flex:1;height:64px;border-radius:10px;border:1px solid var(--line);position:relative;overflow:hidden"><input type="color" id="nc" style="opacity:0;position:absolute;inset:0;width:100%;height:100%;padding:0"></label><input id="hx" maxlength="7" placeholder="#RRGGBB" style="width:120px"></div></div><div class="w"><label>Peso sulla bilancia (g)</label><input type="number" id="bl" placeholder="calcola il rimasto"></div>`;
  let cd=0;const setC=(v,fh)=>{$('nc').value=v;$('cw').style.background=v;if(!fh)$('hx').value=v};setC(init);
  $('sg').innerHTML='';$('inf').textContent='Scrivi marca e colore: suggerimenti da Open Filament Database. Per il peso sulla bilancia serve il peso della bobina vuota.';dn.showModal();
  $('ff').oninput=e=>{const kk=e.target.dataset.k;
-  if(kk==='tipo bobina'){const t=e.target.value;val('peso vuota g').value=tareFor(t);$('inf').textContent=t==='Bambu grande'?'Peso bobina vuota Bambu: '+tareFor(t)+' g (da Open Filament Database). Puoi modificarlo.':t==='Altro'||!t?'Inserisci il peso della bobina vuota.':'Peso bobina vuota: ultimo valore usato per questo tipo. Puoi modificarlo.';return}
+  if(kk==='tipo bobina'){const t=e.target.value;$('ff').querySelectorAll('.tpo').forEach(b=>b.classList.toggle('on',b.dataset.tp===t));val('peso vuota g').value=tareFor(t);$('inf').textContent=tareFor(t)!==''?'Peso bobina vuota: '+tareFor(t)+' g (dal foglio Tipi bobina). Puoi modificarlo qui sotto.':'Questo tipo non ha ancora il peso: scrivilo qui sotto, oppure pesa una bobina vuota e mettilo in Tipi bobina.';return}
   if(e.target.id==='nc'){setC(e.target.value);cd=1;return}
   if(e.target.id==='hx'){const v=e.target.value.trim(),w=(v[0]==='#'?v:'#'+v).toLowerCase();if(okhex(w)){setC(w,1);cd=1}return}
   if(e.target.id==='bl'){const v=+e.target.value-(+val('peso vuota g').value||0);if(v>=0&&+val('peso vuota g').value)val('filamento rimasto g').value=v;return}

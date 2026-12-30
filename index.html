@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Filamenti">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<header><h1>PictoPrint Filamenti<span id="ver">v1.0-alpha</span> <span><span id="st"></span> <button id="bp">📍 Posizioni</button> <button id="bt">📊</button> <button id="rf">↻</button> <button id="bu">↶</button> <button id="bs">⚙</button> <button class="p" id="ba" style="font-weight:600;padding:8px 14px">+ Aggiungi bobina</button></span></h1>
+<header><h1>PictoPrint Filamenti<span id="ver">v1.1</span> <span><span id="st"></span> <button id="bp">📍 Posizioni</button> <button id="btp">🧵 Tipi</button> <button id="bt">📊</button> <button id="rf">↻</button> <button id="bu">↶</button> <button id="bs">⚙</button> <button class="p" id="ba" style="font-weight:600;padding:8px 14px">+ Aggiungi bobina</button></span></h1>
 <input id="q" placeholder="Cerca marca, colore, materiale, posizione…" type="search"></header>
 <div id="fl" style="padding:0 14px"><div class="row" id="cf"></div><div class="row" id="ch"></div><div class="row" id="ty"></div><div class="row" id="pr"></div>
 <div class="row" id="vr"><button data-v="g2">▦ 2</button><button data-v="g3">▦ 3</button><button data-v="el">☰ Elenco</button><button data-v="mi">≡ Minimal</button><button data-v="s">▭ Schede</button>
@@ -25,6 +25,16 @@
 <dialog id="dd"><div id="db"></div><p><button class="p" onclick="dd.close()">Chiudi</button></p></dialog>
 <dialog id="dps"><b>Posizioni magazzino</b><div class="f"><div class="w"><label>Nuova posizione (es. Scaffale A, Cassetto 2)</label><input id="pn"></div></div><button class="p" id="pa">Aggiungi posizione</button><div id="pl" class="m" style="margin-top:10px"></div><p><button onclick="dps.close()">Chiudi</button></p></dialog>
 <dialog id="dn"><b id="dt"></b><div id="top" style="position:sticky;top:-14px;background:var(--bg);z-index:3;padding:6px 0"><div id="inf" class="m"></div><div id="sg" style="max-height:30vh;overflow:auto"></div></div><div class="f" id="ff"></div><p><button class="p" id="ok">Salva</button> <button onclick="dn.close()">Annulla</button></p></dialog>
+<dialog id="dtp"><b>Tipi bobina</b> <span class="m">· tocca un tipo per foto, peso e note</span><div id="tpg" class="tpg"></div><p><button class="p" id="tpn">+ Nuovo tipo</button> <button onclick="dtp.close()">Chiudi</button></p></dialog>
+<dialog id="dte"><b id="tet"></b><div class="f">
+<div class="w"><label>Nome (come la riconosci, es. "Sunlu nera")</label><input id="ten"></div>
+<div><label>Marca</label><input id="tem"></div>
+<div><label>Materiale bobina</label><select id="tema" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)"><option value="plastica">plastica</option><option value="cartone">cartone</option><option value="metallo">metallo</option><option value="">—</option></select></div>
+<div><label>Peso bobina vuota (g)</label><input id="tep" type="number" inputmode="numeric"></div>
+<div><label>Note</label><input id="teno"></div>
+<div class="w"><label>Foto</label><div id="tef" class="tef"></div><input type="file" id="tefi" accept="image/*" capture="environment" style="display:none"><button id="tefb" type="button">📷 Fai o scegli una foto</button> <span id="tefs" class="m"></span></div>
+</div><div id="tei" class="m"></div><p><button class="p" id="tes">Salva</button> <button onclick="dte.close()">Annulla</button> <button id="ted" style="float:right">Elimina</button></p></dialog>
 <script src="ofd.js"></script>
+<script src="tipi.js"></script>
 <script src="app.js"></script>
 </body></html>

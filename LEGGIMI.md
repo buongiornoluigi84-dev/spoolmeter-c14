@@ -32,3 +32,11 @@ Uguale all'app sorgente: importa `apps-script/modello-sheet.csv` in un foglio nu
 (Esegui come: Io, Accesso: Chiunque), poi in ⚙ incolla URL e token.
 
 Crediti: app sorgente "App Filamenti" creata con l'aiuto di Claude, dati da Open Filament Database (MIT).
+
+
+## v1.1 (30/12/2026)
+- Pagina **🧵 Tipi** (in alto): tipi di bobina con foto (fotocamera del telefono), peso a vuoto, materiale e note. Le foto vanno nella cartella "SpooLMeter foto" del Drive.
+- Nel modulo della bobina il tipo si sceglie da una **griglia di foto**: il peso a vuoto si compila da solo.
+- Tipo nuovo: scrivendo la marca, l'app propone il peso a vuoto dalla tabella delle marche (da verificare).
+- Sulla scheda della bobina compaiono **ID** (B001…) e **Tag NFC**.
+- Serve lo script del foglio **1.1** (apps-script/Code.gs: rimetti la tua parola segreta prima di incollarlo; questo file sul repository NON contiene la parola).
