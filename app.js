@@ -1,7 +1,7 @@
 /* PictoPrint Filamenti v1.0-alpha - logica dell'app.
    Basata sull'app sorgente "App Filamenti" (vedi cartella originale/), stesso comportamento.
    Dati dei filamenti: Open Filament Database (licenza MIT), nel file ofd.js. */
-const APP_VERSION='v1.1';
+const APP_VERSION='v1.2';
 const $=id=>document.getElementById(id),LS=localStorage;
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const FIELDS=[['Marca','marca'],['Materiale','materiale'],['Tipo','tipo'],['Colore','colore'],['Ø diametro (mm)','ø'],['Peso bobina (g)','peso bobina g'],['Filamento rimasto (g)','filamento rimasto g'],['Tipo bobina','tipo bobina'],['Posizione magazzino','posizione magazzino'],['Note','note'],['Allarme sotto (g)','allarme g'],['Peso bobina vuota (g)','peso vuota g']];
@@ -61,7 +61,18 @@ async function backup(){if(Date.now()-(+LS.lb||0)<36e5)return;LS.lb=Date.now();
  if(cfg.u)try{await api({action:'backup'})}catch(e){}else{const b=JSON.parse(LS.bak||'[]');b.unshift({t:Date.now(),d:[H,...R.map(r=>r.v)]});LS.bak=JSON.stringify(b.slice(0,10))}}
 async function apply(op,k){for(const c of op){const r=R.find(x=>x.row===c.row);if(r)r.v[c.i]=c[k];if(cfg.u)try{await api({action:'set',row:c.row,col:c.i+1,value:c[k]})}catch(e){}}save();draw();if(cfg.u)await refresh(true)}
 async function commit(cells){await backup();const op=cells.map(c=>({row:c.r.row,i:c.i,old:c.r.v[c.i]??'',val:c.val}));U.push(op);U.splice(0,Math.max(0,U.length-30));await apply(op,'val');$('st').textContent=cfg.u?'salvato e riletto ✓':'salvato ✓'}
-$('bu').onclick=async()=>{const op=U.pop();if(!op)return;
+/* v1.2: conferma prima di annullare, con cosa viene annullato */
+function avviso(t){const d=document.createElement('div');d.className='tip';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+function undoTxt(op){
+ if(op.add!==undefined){const v=op.add.split('|'),hi=k=>H.findIndex(h=>hk(h)===k);return `Togliere la bobina appena aggiunta: ${v[hi('marca')]||'?'} · ${v[hi('colore')]||'?'}?`}
+ const un=h=>/\(g\)/i.test(h)?' g':'',fv=(x,h)=>String(x??'')===''?'vuoto':x+un(h);
+ const r=byRow(op[0].row),who=r?`${g(r,'marca')} · ${g(r,'colore')}`:'bobina';
+ return who+':\n'+op.map(c=>`${H[c.i]}: torna da ${fv(c.val,H[c.i])} a ${fv(c.old,H[c.i])}`).join('\n')}
+$('bu').onclick=()=>{const op=U[U.length-1];if(!op){avviso('Niente da annullare');return}
+ $('qt').style.whiteSpace='pre-line';$('qt').textContent='Annullare l\'ultima modifica?\n\n'+undoTxt(op);$('qy').textContent='Sì, annulla';dq.showModal();
+ const fine=()=>{$('qy').textContent='Sì';$('qt').style.whiteSpace=''};
+ $('qy').onclick=()=>{dq.close();fine();undoNow()};$('qn').onclick=()=>{dq.close();fine()}};
+const undoNow=async()=>{const op=U.pop();if(!op)return;
  if(op.add!==undefined){const l=R[R.length-1];if(!l||l.v.map(x=>String(x??'')).join('|')!==op.add){$('st').textContent='annullamento non possibile: lo Sheet è cambiato';return}
   R.pop();if(cfg.u)try{await api({action:'del'})}catch(e){}save();draw();if(cfg.u)await refresh(true);return}
  if(op.some(c=>{const r=R.find(x=>x.row===c.row);return !r||String(r.v[c.i]??'')!==String(c.val)})){$('st').textContent='annullamento non possibile: lo Sheet è cambiato';return}
@@ -91,7 +102,8 @@ function draw(){const q=norm($('q').value),G=groups();
   ${a.length>1?a.map(x=>`<span class="ch ${x===r?'on':''}" data-sl="${x.row}">${num(x,'filamento rimasto g')} g${g(x,'posizione magazzino')?' · '+g(x,'posizione magazzino'):''}</span>`).join(''):''}
   ${a.length>1?`<div class="m"><b>${a.length} bobine</b> · ${a.reduce((t,x)=>t+num(x,'filamento rimasto g'),0)} g in tutto</div>`:''}<div><b class="l">${l}</b> / ${w} g (${Math.round(l/w*100)}%) · ≈ ${len(r,l)} m</div><input type="range" min="0" max="${w}" step="10" value="${l}" data-rg="${r.row}">
   ${g(r,'note')?`<div class="m">${g(r,'note')}</div>`:''}<button data-ed="${r.row}">Modifica</button></div></div>`};render(act.filter(([k,a])=>ok(a[0])&&posOk(a)),card,act)}
-let ty='',vw=LS.vw||'g2',so=LS.so||'marca',pf='',dk=null,CARD,GM={};
+const MOB=matchMedia('(max-width:700px)').matches;if(MOB&&!LS.v12){LS.v12=1;LS.vw='el'}   // v1.2: sul telefono si parte da Elenco
+let ty='',vw=LS.vw||(MOB?'el':'g2'),so=LS.so||'marca',pf='',dk=null,CARD,GM={};
 const posS=a=>[...new Set(a.map(x=>String(g(x,'posizione magazzino')).trim()).filter(Boolean))].join(', ');
 const posOk=a=>!pf||a.some(x=>{const p=String(g(x,'posizione magazzino')).trim();return pf==='__none'?!p:p===pf});
 const ml=r=>`${g(r,'materiale')} · ${String(g(r,'tipo')).trim()||'Standard'}`,nm=r=>`${g(r,'marca')} - ${g(r,'colore')}`,tot=a=>a.reduce((t,x)=>t+num(x,'filamento rimasto g'),0);

@@ -41,3 +41,35 @@ main.g2{grid-template-columns:repeat(2,1fr)}main.g3{grid-template-columns:repeat
 .tgf .tpo .ph{height:58px;font-size:20px}
 .tef img{max-width:100%;max-height:200px;border-radius:8px;display:block;margin-bottom:6px}
 .idt{margin-top:4px;display:flex;gap:4px;flex-wrap:wrap}.idt span{font-size:12px;padding:1px 7px;border-radius:6px;background:var(--line)}.idt .y{color:var(--acc)}
+
+/* v1.2: telefono. Su tablet e PC (oltre 700 px) resta tutto come prima */
+*{-webkit-tap-highlight-color:transparent}
+button,.t,.e,.tpo,.s,.c{transition:transform .08s,background-color .08s,border-color .08s}
+button:not(.co):active{transform:scale(.94);background:var(--acc)!important;color:var(--bg)!important;border-color:var(--acc)!important}
+.t:active,.e:active,.tpo:active,.s:active{transform:scale(.97);border-color:var(--acc)!important}
+.row .co:active{transform:scale(.85)}
+.tip{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#30363d;color:var(--ink);border:2px solid var(--acc);border-radius:10px;padding:8px 14px;z-index:50;font-size:15px;pointer-events:none}
+.vb{display:none}
+@media (max-width:700px){
+ header{padding:8px 10px 6px}
+ h1{font-size:18px;margin:0 0 6px;flex-wrap:wrap;gap:6px}
+ h1 .ti{display:flex;align-items:baseline;gap:6px;flex:1;min-width:0;white-space:nowrap}
+ #ver{margin-left:0}
+ h1 .tb{display:flex;align-items:center;gap:6px;flex-basis:100%;flex-wrap:nowrap}
+ h1 .tb button{width:44px;height:44px;padding:0;font-size:19px;flex:none;display:flex;align-items:center;justify-content:center}
+ h1 .tb .lb{display:none}
+ #st{order:9;margin-left:auto;font-size:12px;white-space:nowrap}
+ .fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:60px!important;height:60px!important;border-radius:50%!important;font-size:32px!important;line-height:1;z-index:20;box-shadow:0 4px 14px #000a;padding:0!important}
+ #q{padding:7px 10px;font-size:15px}
+ #fl{padding:0 10px!important}
+ .row{padding:6px 0 0;gap:5px;scrollbar-width:none}.row::-webkit-scrollbar{display:none}
+ .row .co{width:26px;height:26px}
+ .row button{padding:4px 10px;font-size:14px}
+ .vb{display:inline-block;margin-top:6px;padding:5px 12px;border-radius:99px;font-size:14px}
+ #vr{display:none;flex-wrap:wrap}#vr.open{display:flex}
+ main{padding:8px 10px 90px;gap:6px}
+ main.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gh{font-size:13px;margin:6px 0 0}
+ .e{grid-template-columns:34px 1fr auto;gap:8px;padding:6px 8px}.e svg{width:34px;height:34px}
+ .t svg{width:54px;height:54px}.t{padding:6px}
+}

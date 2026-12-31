@@ -40,3 +40,10 @@ Crediti: app sorgente "App Filamenti" creata con l'aiuto di Claude, dati da Open
 - Tipo nuovo: scrivendo la marca, l'app propone il peso a vuoto dalla tabella delle marche (da verificare).
 - Sulla scheda della bobina compaiono **ID** (B001…) e **Tag NFC**.
 - Serve lo script del foglio **1.1** (apps-script/Code.gs: rimetti la tua parola segreta prima di incollarlo; questo file sul repository NON contiene la parola).
+
+
+## v1.2 (31/12/2026)
+- Telefono (fino a 700 px): barra in alto su una riga con sole icone (tieni premuto per vedere il nome), pulsante tondo + in basso a destra per aggiungere una bobina, ricerca più bassa, colori/materiali/posizioni su righe che scorrono, pulsante unico per le viste, Elenco come vista di partenza.
+- Tutti i pulsanti si schiacciano e diventano gialli al tocco, con una vibrazione brevissima (Android).
+- ↶ Annulla chiede conferma e dice cosa torna come prima.
+- Nuovo file mobile.js. Tablet e PC restano come prima.

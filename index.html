@@ -12,9 +12,10 @@
 <meta name="apple-mobile-web-app-title" content="Filamenti">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<header><h1>PictoPrint Filamenti<span id="ver">v1.1</span> <span><span id="st"></span> <button id="bp">📍 Posizioni</button> <button id="btp">🧵 Tipi</button> <button id="bt">📊</button> <button id="rf">↻</button> <button id="bu">↶</button> <button id="bs">⚙</button> <button class="p" id="ba" style="font-weight:600;padding:8px 14px">+ Aggiungi bobina</button></span></h1>
+<header><h1><span class="ti">PictoPrint Filamenti<span id="ver">v1.2</span></span><span class="tb"><span id="st"></span> <button id="bp" data-tip="Posizioni">📍<span class="lb"> Posizioni</span></button> <button id="btp" data-tip="Tipi bobina">🧵<span class="lb"> Tipi</span></button> <button id="bt" data-tip="Statistiche">📊</button> <button id="rf" data-tip="Aggiorna dal foglio">↻</button> <button id="bu" data-tip="Annulla l'ultima modifica">↶</button> <button id="bs" data-tip="Impostazioni">⚙</button> <button class="p fab" id="ba" data-tip="Aggiungi bobina" style="font-weight:600;padding:8px 14px">+<span class="lb"> Aggiungi bobina</span></button></span></h1>
 <input id="q" placeholder="Cerca marca, colore, materiale, posizione…" type="search"></header>
 <div id="fl" style="padding:0 14px"><div class="row" id="cf"></div><div class="row" id="ch"></div><div class="row" id="ty"></div><div class="row" id="pr"></div>
+<button id="vb" class="vb">☰ Elenco ▾</button>
 <div class="row" id="vr"><button data-v="g2">▦ 2</button><button data-v="g3">▦ 3</button><button data-v="el">☰ Elenco</button><button data-v="mi">≡ Minimal</button><button data-v="s">▭ Schede</button>
 <select id="so"><option value="marca">Ordina: marca</option><option value="materiale">Ordina: materiale</option><option value="colore">Ordina: colore</option><option value="posizione">Ordina: posizione</option><option value="meno">Ordina: meno rimasto</option></select></div></div>
 <main id="g"></main>
@@ -37,4 +38,5 @@
 <script src="ofd.js"></script>
 <script src="tipi.js"></script>
 <script src="app.js"></script>
+<script src="mobile.js"></script>
 </body></html>
