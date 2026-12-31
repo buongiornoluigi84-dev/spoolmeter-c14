@@ -1,7 +1,7 @@
 /* PictoPrint Filamenti v1.0-alpha - logica dell'app.
    Basata sull'app sorgente "App Filamenti" (vedi cartella originale/), stesso comportamento.
    Dati dei filamenti: Open Filament Database (licenza MIT), nel file ofd.js. */
-const APP_VERSION='v1.2';
+const APP_VERSION='v1.3';
 const $=id=>document.getElementById(id),LS=localStorage;
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const FIELDS=[['Marca','marca'],['Materiale','materiale'],['Tipo','tipo'],['Colore','colore'],['Ø diametro (mm)','ø'],['Peso bobina (g)','peso bobina g'],['Filamento rimasto (g)','filamento rimasto g'],['Tipo bobina','tipo bobina'],['Posizione magazzino','posizione magazzino'],['Note','note'],['Allarme sotto (g)','allarme g'],['Peso bobina vuota (g)','peso vuota g']];

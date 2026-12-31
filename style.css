@@ -73,3 +73,16 @@ button:not(.co):active{transform:scale(.94);background:var(--acc)!important;colo
  .e{grid-template-columns:34px 1fr auto;gap:8px;padding:6px 8px}.e svg{width:34px;height:34px}
  .t svg{width:54px;height:54px}.t{padding:6px}
 }
+
+/* v1.3: bilancia via Bluetooth */
+#bbl.con{background:#2e9e4f!important;border-color:#2e9e4f!important;color:#fff!important}
+.blc{display:flex;gap:8px;align-items:center;padding:8px 0;margin-bottom:6px;background:#1f2a1f;border-bottom:1px solid #2e9e4f}
+.blc .p{flex:1;font-size:17px;padding:12px;font-weight:600}.blc #blcx{width:44px;height:44px;padding:0}
+.bll{padding:6px 10px;margin-bottom:6px;border-radius:8px;border:1px solid #2e9e4f;background:#16231a;color:#d7f5dd;font-size:15px;border-bottom:1px solid #2e9e4f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bll b{color:#fff}.bll .dim{color:#8fb79a}
+.pql{max-height:60vh;overflow:auto;margin:8px 0}
+.pq{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid #30363d}
+.pq input{width:22px;height:22px}.pq .m{font-size:13px}
+.blc[hidden],.bll[hidden]{display:none}
+@media (max-width:700px){header{position:relative}#st{position:absolute;right:10px;top:10px;max-width:42%;overflow:hidden;text-overflow:ellipsis}}
+.pq .pqn{font-weight:700;text-align:right;white-space:nowrap}

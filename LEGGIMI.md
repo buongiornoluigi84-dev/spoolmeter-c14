@@ -47,3 +47,12 @@ Crediti: app sorgente "App Filamenti" creata con l'aiuto di Claude, dati da Open
 - Tutti i pulsanti si schiacciano e diventano gialli al tocco, con una vibrazione brevissima (Android).
 - ↶ Annulla chiede conferma e dice cosa torna come prima.
 - Nuovo file mobile.js. Tablet e PC restano come prima.
+
+
+## v1.3 (31/12/2026)
+- Collegamento Bluetooth con la bilancia SpooLMeter_c14 (Chrome su Android o PC, dal sito GitHub, non dal file): icona ⚖ in alto e striscia "Collega la bilancia" all'apertura.
+- Al collegamento: ora, ID assegnati (con conferma) alle bobine che non ce l'hanno, elenco delle bobine verso la bilancia (con tipo bobina e peso a vuoto).
+- Pesate dalla bilancia (anche quelle in coda) in una finestra da confermare: Salva nel foglio o Scarta.
+- Tag abbinati, scritti o cancellati sulla bilancia aggiornano la colonna Tag NFC del foglio.
+- Bobina con tag che la bilancia non conosce: l'app la cerca nel foglio e le manda i dati.
+- Striscia col peso netto dal vivo mentre è collegata. Nuovo file ble.js. Serve lo script 1.1 (nessuna modifica).
