@@ -56,3 +56,12 @@ Crediti: app sorgente "App Filamenti" creata con l'aiuto di Claude, dati da Open
 - Tag abbinati, scritti o cancellati sulla bilancia aggiornano la colonna Tag NFC del foglio.
 - Bobina con tag che la bilancia non conosce: l'app la cerca nel foglio e le manda i dati.
 - Striscia col peso netto dal vivo mentre è collegata. Nuovo file ble.js. Serve lo script 1.1 (nessuna modifica).
+
+
+## v1.4 (31/12/2026)
+- 🧵 Tipi → "📥 Importa i 12 tipi": i tipi di bobina di Luigi con foto ritagliate e peso, piu' "Cartone refill" (30 g).
+- Nel modulo della bobina: casella "+ cartone refill" sotto la griglia dei tipi (Tipo bobina = "Inslogic + cartone"),
+  pulsante "⚖ Prendi dalla bilancia" per il filamento rimasto (peso totale − tara).
+- "📝 Scrivi tag" dal telefono (Chrome su Android, dal sito): dopo il salvataggio di una bobina nuova e sulla scheda di ogni bobina.
+  Conferma prima di sovrascrivere un'altra bobina; il tag viene abbinato nel foglio.
+- Nuovo file nfc.js e tipi_db.json. Serve lo script del foglio 1.2 (apps-script/Code.gs, senza parola segreta).

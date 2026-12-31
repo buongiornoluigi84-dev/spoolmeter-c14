@@ -1,4 +1,4 @@
-/* PictoPrint Filamenti v1.1 - tipi di bobina con foto, peso a vuoto e note.
+/* PictoPrint Filamenti v1.4 - tipi di bobina con foto, peso a vuoto e note; "+ cartone refill"; import dei 12 tipi.
    I tipi stanno nel foglio "Tipi bobina" (script 1.1). Senza foglio collegato restano sul telefono. */
 
 window.TIPI_L = [];
@@ -12,6 +12,22 @@ const TIPI_INIZIALI = [
   {nome: 'Deeplee', marca: 'Deeplee', mat: 'plastica', peso: '', foto: '', note: 'da pesare'},
   {nome: 'Altro', marca: '', mat: '', peso: '', foto: '', note: ''}
 ];
+const CART = 'Cartone refill';
+const splitTb = t => { t = String(t ?? '').trim(); const c = / \+ cartone$/i.test(t); return {base: c ? t.replace(/ \+ cartone$/i, '') : t, cart: c}; };
+const cartPeso = () => { const x = (window.TIPI_L || []).find(o => o.nome === CART); return x && +x.peso > 0 ? +x.peso : 30; };
+// tara di una bobina: peso vuota scritto sulla riga (se c'e') o peso del tipo, + cartone se il tipo finisce con "+ cartone"
+function taraBobina(r) {
+  const s = splitTb(g(r, 'tipo bobina')), pv = g(r, 'peso vuota g');
+  if (pv !== '' && !isNaN(+pv) && +pv > 0) return +pv + (s.cart ? cartPeso() : 0);
+  const t = tareFor(g(r, 'tipo bobina'));
+  return t === '' || t == null ? -1 : +t;
+}
+function taraForm(val) {                        // la stessa cosa, dai campi del modulo
+  const tb = val('tipo bobina') ? val('tipo bobina').value : '', pv = val('peso vuota g') ? val('peso vuota g').value : '';
+  const s = splitTb(tb);
+  if (pv !== '' && !isNaN(+pv) && +pv > 0) return +pv + (s.cart ? cartPeso() : 0);
+  const t = tareFor(tb); return t === '' || t == null ? -1 : +t;
+}
 const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fotoOk = u => /^https:\/\/drive\.google\.com\//.test(u) || /^data:image\/jpeg;base64,/.test(u);
 
@@ -39,18 +55,26 @@ function tileTipo(t, on, extra) {
 }
 // griglia di foto nel modulo della bobina (sostituisce il menu a tendina)
 function tipoGrid(v) {
-  const L = TIPI_L.slice();
-  if (v && !L.some(t => t.nome === v)) L.push({nome: v, peso: tareFor(v), foto: '', mat: '', note: 'tipo vecchio'});
-  return `<input type="hidden" data-k="tipo bobina" value="${escH(v || '')}"><div class="tgf">${L.map(t => tileTipo(t, t.nome === v)).join('')}</div>
+  const sb = splitTb(v), L = TIPI_L.filter(t => t.nome !== CART);
+  if (sb.base && !L.some(t => t.nome === sb.base)) L.push({nome: sb.base, peso: tareBase(sb.base), foto: '', mat: '', note: 'tipo vecchio'});
+  const ct = TIPI_L.find(t => t.nome === CART), cf = ct && ct.foto && fotoOk(ct.foto) ? `<img src="${escH(ct.foto)}" alt="">` : '';
+  return `<input type="hidden" data-k="tipo bobina" value="${escH(v || '')}"><div class="tgf">${L.map(t => tileTipo(t, t.nome === sb.base)).join('')}</div>
+  <label class="cartk">${cf}<input type="checkbox" id="tcart" ${sb.cart ? 'checked' : ''}> + cartone refill (${cartPeso()} g)</label>
   <div class="m" style="margin-top:4px">Manca la tua bobina? <a href="#" id="tgo" style="color:var(--acc)">Aggiungila in Tipi bobina</a></div>`;
 }
+function tbAggiorna(base) {                      // scrive "tipo" o "tipo + cartone" nel campo nascosto
+  const ff = document.getElementById('ff'), inp = ff && ff.querySelector('[data-k="tipo bobina"]'); if (!inp) return;
+  if (base === undefined) base = splitTb(inp.value).base;
+  const c = document.getElementById('tcart');
+  inp.value = base ? base + (c && c.checked ? ' + cartone' : '') : '';
+  inp.dispatchEvent(new Event('input', {bubbles: true}));
+}
+document.addEventListener('change', e => { if (e.target.id === 'tcart') tbAggiorna(); });
 document.addEventListener('click', e => {
   const ff = document.getElementById('ff');
   const b = e.target.closest('#ff .tpo');
   if (b && ff.contains(b)) {
-    const inp = ff.querySelector('[data-k="tipo bobina"]');
-    inp.value = b.dataset.tp;
-    inp.dispatchEvent(new Event('input', {bubbles: true}));
+    tbAggiorna(b.dataset.tp);
     return;
   }
   if (e.target.id === 'tgo') { e.preventDefault(); openTipi(); }
@@ -84,6 +108,31 @@ document.addEventListener('DOMContentLoaded', () => {
 $('btp').onclick = openTipi;
 $('tpg').onclick = e => { const b = e.target.closest('[data-ti]'); if (b) editTipo(+b.dataset.ti); };
 $('tpn').onclick = () => editTipo(-1);
+// v1.4: i 12 tipi del database di Luigi, con le foto ritagliate (piu' il cartone refill)
+$('tpi').onclick = async () => {
+  const st = $('tps');
+  try {
+    st.textContent = 'scarico i tipi…';
+    const db = await (await fetch('tipi_db.json', {cache: 'no-store'})).json();
+    const nuovi = db.filter(t => !TIPI_L.some(x => x.nome === t.nome));
+    if (!nuovi.length) { st.textContent = 'I 12 tipi ci sono già.'; return; }
+    if (!confirm(`Aggiungere ${nuovi.length} tipi di bobina con foto e peso? Quelli che hai già non vengono toccati.`)) { st.textContent = ''; return; }
+    let n = 0;
+    for (const t of nuovi) {
+      st.textContent = `carico ${++n} di ${nuovi.length}: ${t.nome}…`;
+      const tt = {nome: t.nome, marca: t.marca, mat: t.mat, peso: t.peso, foto: '', note: t.note};
+      if (cfg.u) {
+        const f = await api({action: 'foto', b64: t.foto.split(',')[1], mime: 'image/jpeg', name: t.nome});
+        if (f && f.ok) tt.foto = f.url;
+        const r = await api({action: 'tipo', vecchio: t.nome, ...tt});
+        if (!r || !r.ok) throw new Error((r && r.error) || 'non salvato');
+      } else { tt.foto = t.foto; TIPI_L.push(tt); salvaLocale(); }
+    }
+    if (cfg.u) await loadTipi();
+    openTipi(); st.textContent = `✓ Aggiunti ${nuovi.length} tipi.`;
+    if (dn.open) refreshGrid();
+  } catch (e) { st.textContent = '⚠ Import non riuscito: ' + e.message; if (cfg.u) { await loadTipi(); openTipi(); } }
+};
 
 // peso proposto dalla tabella delle marche (app sorgente), da verificare
 $('tem').oninput = () => {
@@ -154,6 +203,6 @@ function refreshGrid() {
   const ff = $('ff'), inp = ff.querySelector('[data-k="tipo bobina"]');
   if (!inp) return;
   const box = inp.parentElement, v = inp.value;
-  box.querySelectorAll('.tgf, .m').forEach(x => x.remove());
+  box.querySelectorAll('.tgf, .m, .cartk').forEach(x => x.remove());
   inp.insertAdjacentHTML('afterend', tipoGrid(v).replace(/^<input[^>]*>/, ''));
 }

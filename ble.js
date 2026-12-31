@@ -1,13 +1,13 @@
-/* PictoPrint Filamenti v1.3 - collegamento Bluetooth con la bilancia SpooLMeter_c14 (Chrome su Android/PC) */
+/* PictoPrint Filamenti v1.3-1.4 - collegamento Bluetooth con la bilancia SpooLMeter_c14 (Chrome su Android/PC) */
 (()=>{
  const SVC='8b1e0001-5c3a-4f2e-9d6b-6a7c2f1e0c14',STATE='8b1e0002-5c3a-4f2e-9d6b-6a7c2f1e0c14',CMD='8b1e0003-5c3a-4f2e-9d6b-6a7c2f1e0c14',EVT='8b1e0004-5c3a-4f2e-9d6b-6a7c2f1e0c14';
  const $=id=>document.getElementById(id),te=new TextEncoder(),td=new TextDecoder();
  let dev=null,chCmd=null,chain=Promise.resolve(),qBuf=[],qShown=[],cerca={},st={};
- const BL=window.BLE={get on(){return !!(dev&&dev.gatt&&dev.gatt.connected)}};
+ const BL=window.BLE={get on(){return !!(dev&&dev.gatt&&dev.gatt.connected)},get g(){return st&&st.cal?+st.g:0},elenco:()=>mandaElenco()};
  const pulito=x=>String(x??'').replace(/[|"\\\n]/g,' ').trim();
  const rigaId=id=>R.find(r=>id&&String(g(r,'id'))===String(id));
  const rigaTag=u=>R.find(r=>u&&String(g(r,'tag nfc')).toUpperCase()===String(u).toUpperCase());
- const taraR=r=>{const v=g(r,'peso vuota g');if(v!==''&&!isNaN(+v))return +v;const t=tareFor(g(r,'tipo bobina'));return t===''?-1:+t};
+ const taraR=r=>taraBobina(r);   // v1.4: con "+ cartone"
  const matR=r=>[g(r,'materiale'),String(g(r,'tipo')).trim()].filter(Boolean).join(' ');
  const nomeR=r=>`${g(r,'id')} · ${g(r,'marca')} · ${matR(r)} ${g(r,'colore')}`;
  function invia(o){const t=JSON.stringify(o);chain=chain.then(()=>chCmd.writeValueWithResponse(te.encode(t))).then(()=>new Promise(r=>setTimeout(r,25))).catch(e=>console.warn('invio',e));return chain}
