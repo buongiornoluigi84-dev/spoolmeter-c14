@@ -65,3 +65,7 @@ Crediti: app sorgente "App Filamenti" creata con l'aiuto di Claude, dati da Open
 - "📝 Scrivi tag" dal telefono (Chrome su Android, dal sito): dopo il salvataggio di una bobina nuova e sulla scheda di ogni bobina.
   Conferma prima di sovrascrivere un'altra bobina; il tag viene abbinato nel foglio.
 - Nuovo file nfc.js e tipi_db.json. Serve lo script del foglio 1.2 (apps-script/Code.gs, senza parola segreta).
+
+## v1.5 (31/12/2026)
+- Tolti i suggerimenti di Open Filament Database dal modulo della bobina: niente piu' elenco che cambia la marca.
+  Il colore si scrive a mano e la tinta si sceglie col riquadro o col codice hex.

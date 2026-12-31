@@ -1,7 +1,7 @@
 /* PictoPrint Filamenti v1.0-alpha - logica dell'app.
    Basata sull'app sorgente "App Filamenti" (vedi cartella originale/), stesso comportamento.
    Dati dei filamenti: Open Filament Database (licenza MIT), nel file ofd.js. */
-const APP_VERSION='v1.4';
+const APP_VERSION='v1.5';
 const $=id=>document.getElementById(id),LS=localStorage;
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const FIELDS=[['Marca','marca'],['Materiale','materiale'],['Tipo','tipo'],['Colore','colore'],['Ø diametro (mm)','ø'],['Peso bobina (g)','peso bobina g'],['Filamento rimasto (g)','filamento rimasto g'],['Tipo bobina','tipo bobina'],['Posizione magazzino','posizione magazzino'],['Note','note'],['Allarme sotto (g)','allarme g'],['Peso bobina vuota (g)','peso vuota g']];
@@ -145,14 +145,13 @@ function form(r){const val=k=>$('ff').querySelector(`[data-k="${k}"]`);$('dt').t
   +`<div class="w"><label>Colore fisico (tocca il riquadro per sceglierlo, oppure scrivi il codice HEX)</label><div style="display:flex;gap:8px"><label id="cw" style="flex:1;height:64px;border-radius:10px;border:1px solid var(--line);position:relative;overflow:hidden"><input type="color" id="nc" style="opacity:0;position:absolute;inset:0;width:100%;height:100%;padding:0"></label><input id="hx" maxlength="7" placeholder="#RRGGBB" style="width:120px"></div></div><div class="w"><label>Peso sulla bilancia (g)</label><div style="display:flex;gap:8px"><input type="number" id="bl" placeholder="calcola il rimasto" style="flex:1"><button id="blb" type="button">⚖ Prendi dalla bilancia</button></div></div>`;
  $('blb').onclick=()=>{if(!(window.BLE&&BLE.on)){avviso('Collega prima la bilancia con ⚖');return}if(!(BLE.g>20)){avviso('Appoggia la bobina sulla bilancia');return}$('bl').value=Math.round(BLE.g);$('bl').dispatchEvent(new Event('input',{bubbles:true}))};
  let cd=0;const setC=(v,fh)=>{$('nc').value=v;$('cw').style.background=v;if(!fh)$('hx').value=v};setC(init);
- $('sg').innerHTML='';$('inf').textContent='Scrivi marca e colore: suggerimenti da Open Filament Database. Per il peso sulla bilancia serve il peso della bobina vuota.';dn.showModal();
+ $('sg').innerHTML='';$('inf').textContent='Scrivi marca, materiale e colore. Scegli il tipo bobina per la tara.';dn.showModal();
  $('ff').oninput=e=>{const kk=e.target.dataset.k;
   if(kk==='tipo bobina'){const t=e.target.value,sb=splitTb(t),tf=tareFor(t);$('ff').querySelectorAll('.tpo').forEach(b=>b.classList.toggle('on',b.dataset.tp===sb.base));val('peso vuota g').value='';$('inf').textContent=tf!==''?'Tara dal tipo: '+(sb.cart?tareBase(sb.base)+' + '+cartPeso()+' (cartone) = ':'')+tf+' g. Il campo "Peso bobina vuota" serve solo se questa bobina pesa diversamente dal suo tipo.':'Questo tipo non ha ancora il peso: scrivilo in Tipi bobina, oppure qui sotto.';const bl=$('bl');if(bl&&bl.value)bl.dispatchEvent(new Event('input',{bubbles:true}));return}
   if(e.target.id==='nc'){setC(e.target.value);cd=1;return}
   if(e.target.id==='hx'){const v=e.target.value.trim(),w=(v[0]==='#'?v:'#'+v).toLowerCase();if(okhex(w)){setC(w,1);cd=1}return}
   if(e.target.id==='bl'||kk==='peso vuota g'){const bl=$('bl');if(!bl.value)return;const ta=taraForm(val);if(ta<0){$('inf').textContent='Scegli il tipo bobina (o scrivi il peso vuota) per calcolare il filamento rimasto.';return}const v=Math.round(+bl.value-ta);if(v>=0){val('filamento rimasto g').value=v;$('inf').textContent=`Filamento rimasto: ${bl.value} − ${ta} (tara) = ${v} g`}return}
-  if(!['marca','colore','materiale','tipo'].includes(e.target.dataset.k))return;const s=suggest(val('marca').value,val('materiale').value,val('tipo').value,val('colore').value);
-  $('sg').innerHTML=s.map((x,i)=>`<button class="s" data-i="${i}"><i style="background:${x.o[4]}"></i><span>${x.o[0]} · ${x.o[1]} · ${x.o[2]} · <b>${x.o[3]}</b></span></button>`).join('');$('sg').dataset.s=JSON.stringify(s.map(x=>x.o));$('inf').textContent=s.length?'Tocca un suggerimento da Open Filament Database per compilare i campi:':'Nessun suggerimento in Open Filament Database: compila a mano.'};
+ };
  $('sg').onclick=e=>{const b=e.target.closest('.s');if(!b)return;if(b.dataset.rs){val('colore').dispatchEvent(new Event('input',{bubbles:true}));return}const o=JSON.parse($('sg').dataset.s)[b.dataset.i];val('marca').value=o[0];val('materiale').value=o[1];val('colore').value=o[3];val('tipo').value=o[2].replace(new RegExp(o[1].replace(/[+]/g,'\\+'),'i'),'').replace(/\s+/g,' ').trim();if(o[4]){setC(o[4]);cd=1}
   $('inf').innerHTML=`<b>Da OFD:</b> ugello ${o[5]}–${o[6]} °C · piatto ${o[7]}–${o[8]} °C · densità ${o[9]} g/cm³`;
   $('sg').innerHTML=`<button class="s" data-rs="1"><i style="background:${o[4]||'transparent'}"></i><span>✓ ${o[0]} · ${o[2]} · <b>${o[3]}</b><br><span class="m">Tocca per scegliere un altro risultato</span></span></button>`};
