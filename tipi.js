@@ -122,7 +122,7 @@ $('tpi').onclick = async () => {
       st.textContent = `carico ${++n} di ${nuovi.length}: ${t.nome}…`;
       const tt = {nome: t.nome, marca: t.marca, mat: t.mat, peso: t.peso, foto: '', note: t.note};
       if (cfg.u) {
-        const f = await api({action: 'foto', b64: t.foto.split(',')[1], mime: 'image/jpeg', name: t.nome});
+        const f = await api({action: 'foto', b64: t.foto.split(',')[1], mime: 'image/jpeg', name: t.nome, riusa: true});
         if (f && f.ok) tt.foto = f.url;
         const r = await api({action: 'tipo', vecchio: t.nome, ...tt});
         if (!r || !r.ok) throw new Error((r && r.error) || 'non salvato');

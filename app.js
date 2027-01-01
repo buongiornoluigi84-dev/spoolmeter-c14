@@ -1,7 +1,7 @@
 /* PictoPrint Filamenti v1.0-alpha - logica dell'app.
    Basata sull'app sorgente "App Filamenti" (vedi cartella originale/), stesso comportamento.
    Dati dei filamenti: Open Filament Database (licenza MIT), nel file ofd.js. */
-const APP_VERSION='v1.6';
+const APP_VERSION='v1.7';
 const $=id=>document.getElementById(id),LS=localStorage;
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const FIELDS=[['Marca','marca'],['Materiale','materiale'],['Tipo','tipo'],['Colore','colore'],['Ø diametro (mm)','ø'],['Peso bobina (g)','peso bobina g'],['Filamento rimasto (g)','filamento rimasto g'],['Tipo bobina','tipo bobina'],['Posizione magazzino','posizione magazzino'],['Note','note'],['Allarme sotto (g)','allarme g'],['Peso bobina vuota (g)','peso vuota g']];
@@ -177,7 +177,12 @@ function form(r){const val=k=>$('ff').querySelector(`[data-k="${k}"]`);$('dt').t
 $('ba').onclick=()=>form(null);
 $('th').onclick=e=>{if(e.target.dataset.th)theme(e.target.dataset.th)};
 $('bs').onclick=()=>{renderTh();$('u').value=cfg.u;$('tk').value=cfg.t;const b=JSON.parse(LS.bak||'[]');
- $('bk').innerHTML=cfg.u?'Backup automatico: nuova scheda nello Sheet (max 1 l\'ora).':'<b>Backup sul telefono</b> (max 1 l\'ora):'+b.map((x,i)=>`<div><button data-b="${i}">Ripristina</button> ${new Date(x.t).toLocaleString('it')}</div>`).join('');ds.showModal()};
+ $('bk').innerHTML=cfg.u?'Backup automatico: nuova scheda nello Sheet (max 1 l\'ora, tiene gli ultimi 3).':'<b>Backup sul telefono</b> (max 1 l\'ora):'+b.map((x,i)=>`<div><button data-b="${i}">Ripristina</button> ${new Date(x.t).toLocaleString('it')}</div>`).join('');ds.showModal()};
+$('pf').onclick=async()=>{const st=$('pfs');if(!cfg.u){st.textContent='Serve il foglio collegato.';return}st.textContent='Controllo le foto…';
+ try{const r=await api({action:'pulisci'});if(!r||!r.ok)throw 0;if(!r.nonUsate){st.textContent=`✓ Nessuna foto da togliere (${r.totale} foto, tutte usate).`;return}
+  if(!confirm(`Trovate ${r.nonUsate} foto non usate (su ${r.totale}). Spostarle nel cestino del Drive? Restano recuperabili per 30 giorni.`)){st.textContent='Annullato.';return}
+  st.textContent='Sposto nel cestino…';const q=await api({action:'pulisci',conferma:true});st.textContent=`✓ ${q.spostate} foto spostate nel cestino. Restano ${q.usate} foto.`}
+ catch(e){st.textContent='Non riesco: serve lo script del foglio 1.3.'}};
 $('bk').onclick=e=>{const i=e.target.dataset.b;if(i===undefined)return;const b=JSON.parse(LS.bak)[i];if(confirm('Ripristinare questo backup? I dati attuali verranno sostituiti.')){LS.fil=JSON.stringify(b.d);location.reload()}};
 $('cp').onclick=async()=>{const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},t=[H,...R.map(r=>H.map((h,i)=>r.v[i]))].map(x=>x.map(q).join(';')).join('\n'),b=$('cb');b.value=t;b.style.display='block';b.select();
  try{await navigator.clipboard.writeText(t);$('cp').textContent='Copiato! Incollalo in Note, email o Fogli Google'}catch(e){$('cp').textContent='Tieni premuto sul testo qui sotto e scegli Copia'}};

@@ -73,3 +73,8 @@ Crediti: app sorgente "App Filamenti" creata con l'aiuto di Claude, dati da Open
 ## v1.6 (01/01/2027)
 - Nel modulo della bobina non c'e' piu' il campo "Colore" da scrivere: scegli la tinta col riquadro e la barra
   (o il codice hex) e il nome (Giallo, Blu, Rosa...) si mette da solo. Le bobine gia' salvate tengono il loro nome.
+
+## v1.7 + script 1.3 (01/01/2027)
+- "Importa i tipi" non crea piu' foto doppie nel Drive (riusa quella con lo stesso nome).
+- In ⚙ "🧹 Pulisci foto": sposta nel cestino del Drive le foto che nessun tipo usa, dopo conferma.
+- Backup automatici: ne restano al massimo 3.
