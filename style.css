@@ -91,3 +91,5 @@ button:not(.co):active{transform:scale(.94);background:var(--acc)!important;colo
 .cartk{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;border:2px solid var(--acc);border-radius:10px;font-weight:600;cursor:pointer}
 .cartk img{width:40px;height:40px;border-radius:6px;object-fit:cover}.cartk input{width:24px;height:24px}
 #blb{white-space:nowrap}
+
+.bll{cursor:pointer}.bll u{text-decoration:underline;color:#d7f5dd}

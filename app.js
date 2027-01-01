@@ -1,7 +1,7 @@
 /* PictoPrint Filamenti v1.0-alpha - logica dell'app.
    Basata sull'app sorgente "App Filamenti" (vedi cartella originale/), stesso comportamento.
    Dati dei filamenti: Open Filament Database (licenza MIT), nel file ofd.js. */
-const APP_VERSION='v1.7';
+const APP_VERSION='v1.8';
 const $=id=>document.getElementById(id),LS=localStorage;
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const FIELDS=[['Marca','marca'],['Materiale','materiale'],['Tipo','tipo'],['Colore','colore'],['Ø diametro (mm)','ø'],['Peso bobina (g)','peso bobina g'],['Filamento rimasto (g)','filamento rimasto g'],['Tipo bobina','tipo bobina'],['Posizione magazzino','posizione magazzino'],['Note','note'],['Allarme sotto (g)','allarme g'],['Peso bobina vuota (g)','peso vuota g']];
@@ -114,10 +114,11 @@ function tileH(k,a){const r=a.find(x=>x.row===sel[k])||a[0],w=num(r,'peso bobina
  if(vw==='el')return `<div class="e ${c}" data-o="${k}">${spool(r,w,l)}<div style="min-width:0"><b>${nm(r)}</b><div class="m">${ml(r)}${posS(a)?' · '+posS(a):''}</div><div class="pb"><i style="width:${Math.min(100,Math.round(l/w*100))}%;background:${dc(r)}"></i></div></div><div style="text-align:right"><b>${T} g</b>${n?'<div class="m">×'+a.length+'</div>':''}</div></div>`;
  return `<div class="t ${c}" data-o="${k}">${n?`<span class="n">×${a.length}</span>`:''}${spool(r,w,l)}<b>${nm(r)}</b><span class="m">${T} g · ${ml(r)}</span></div>`}
 function render(L,card,all){GM=Object.fromEntries(all);CARD=card;
- const hf=a=>{const r=a[0];return so==='marca'?String(g(r,'marca')):so==='materiale'?String(g(r,'materiale')):so==='colore'?String(Object.keys(FAM).indexOf(fr(r))).padStart(2,'0')+fr(r):so==='posizione'?(posS(a)||'~Senza posizione'):''};
+ const LAB={},hl=(k,v)=>{const n=norm(v);if(!(n in LAB))LAB[n]=String(v??'').trim();return n};
+ const hf=a=>{const r=a[0];return so==='marca'?hl('m',g(r,'marca')):so==='materiale'?hl('t',g(r,'materiale')):so==='colore'?String(Object.keys(FAM).indexOf(fr(r))).padStart(2,'0')+fr(r):so==='posizione'?(posS(a)||'~Senza posizione'):''};
  const E=L.map(([k,a])=>({k,a,h:hf(a)})).sort((x,y)=>so==='meno'?tot(x.a)-tot(y.a):x.h.localeCompare(y.h,'it')||nm(x.a[0]).localeCompare(nm(y.a[0]),'it'));
  const cnt={};E.forEach(e=>cnt[e.h]=(cnt[e.h]||0)+1);let last=null,h='';
- E.forEach(e=>{if(so!=='meno'&&e.h!==last){last=e.h;h+=`<div class="gh"><b>${e.h.replace(/^\d\d/,'').replace(/^~/,'')||'—'}</b> · ${cnt[e.h]}</div>`}h+=vw==='s'?card([e.k,e.a]):tileH(e.k,e.a)});
+ E.forEach(e=>{if(so!=='meno'&&e.h!==last){last=e.h;h+=`<div class="gh"><b>${(LAB[e.h]??e.h).replace(/^\d\d/,'').replace(/^~/,'')||'—'}</b> · ${cnt[e.h]}</div>`}h+=vw==='s'?card([e.k,e.a]):tileH(e.k,e.a)});
  $('g').className=vw;$('g').innerHTML=h||`<p class="m">${R.length?'Nessun risultato.':'Nessuna bobina ancora. Apri ⚙ per collegare il tuo Google Sheet, oppure premi "Aggiungi bobina".'}</p>`;
  if(dd.open){if(dk&&GM[dk])$('db').innerHTML=CARD([dk,GM[dk]]);else dd.close()}}
 /* eventi */
@@ -128,7 +129,7 @@ on('change',e=>{const t=e.target;if(!t.dataset.rg)return;const r=byRow(+t.datase
  $('qt').textContent=`Vuoi aggiornare la quantità da ${o} g a ${n} g?`+(n===0?' La bobina andrà nel cestino.':'');dq.showModal();
  $('qy').onclick=()=>{dq.close();commit([{r,i:col('filamento rimasto g'),val:n}])};$('qn').onclick=()=>{dq.close();draw()}});
 on('click',e=>{const t=e.target,d=t.dataset;const o=t.closest('[data-o]');if(o){dk=o.dataset.o;$('db').innerHTML=CARD([dk,GM[dk]]);dd.showModal();return}
- if(d.sl){sel[t.closest('.c').dataset.k]=+d.sl;draw()}if(d.ed)form(byRow(+d.ed));if(d.nt)scriviTag(byRow(+d.nt));
+ if(d.sl){sel[t.closest('.c').dataset.k]=+d.sl;draw()}if(d.ed){form(byRow(+d.ed));suggerimenti()}if(d.nt)scriviTag(byRow(+d.nt));
  if(d.rs){const r=byRow(+d.rs);$('qt').textContent='Ripristinare la bobina con quanti grammi?';$('qy').style.display='none';$('qn').textContent='Chiudi';
   $('qt').innerHTML+=` <input type="number" id="rq" value="${num(r,'peso bobina g')||1000}"><br><button class="p" id="rg">Ripristina</button>`;dq.showModal();
   $('rg').onclick=()=>{dq.close();$('qy').style.display='';$('qn').textContent='No';commit([{r,i:col('filamento rimasto g'),val:+$('rq').value}])};$('qn').onclick=()=>{dq.close();$('qy').style.display='';$('qn').textContent='No'}}});
@@ -169,12 +170,25 @@ function form(r){const val=k=>$('ff').querySelector(`[data-k="${k}"]`);$('dt').t
    $('qn').onclick=()=>{dq.close();$('qy').style.display='';$('qn').textContent='No';rq.focus()};return}
   const tt=val('tipo bobina').value,tv=val('peso vuota g').value;if(tv){if(tt==='Plastica grande')LS.tp=tv;if(tt==='Cartone grande')LS.tc=tv}
   const miss=EXTRA.filter(e=>col(norm(e))<0);if(miss.length){alert('Aggiungi allo Sheet le colonne: '+miss.join(', '));return}
-  const nv=k=>k==='colore hex'?$('nc').value:k==='allarme g'||k==='peso vuota g'||!val(k)?(val(k)?val(k).value:''):val(k).value,cv=x=>x===''||isNaN(x)?x:+x;
+  const nv=k=>k==='colore hex'?$('nc').value:k==='allarme g'||k==='peso vuota g'||!val(k)?(val(k)?val(k).value:''):val(k).value,cv=x=>{x=String(x??'').trim().replace(/\s+/g,' ');return x===''||isNaN(x)?x:+x};
   if(r){const cells=[];H.forEach((h,i)=>{const k=hk(h);let v=k==='colore hex'?(cd?$('nc').value:undefined):(val(k)?cv(val(k).value):undefined);if(v!==undefined&&String(v)!==String(g(r,k)))cells.push({r,i,val:v})});$('ff').querySelectorAll('[data-pos]').forEach(e=>{const x=byRow(+e.dataset.pos),pi=col('posizione magazzino');if(pi>=0&&e.value!==String(g(x,'posizione magazzino')))cells.push({r:x,i:pi,val:e.value})});if(cells.length)commit(cells)}
   else{const v=H.map(h=>{const k=hk(h);return k==='colore hex'?$('nc').value:(val(k)?cv(val(k).value):'')}),nr={v,row:R.length+2};backup();R.push(nr);U.push({add:v.map(x=>String(x??'')).join('|')});save();if(cfg.u){try{await api({action:'append',values:v})}catch(e){}await refresh(true)}else draw()}
   dn.close();if(window.BLE&&BLE.on&&BLE.elenco)BLE.elenco();
   if(!r&&'NDEFReader' in window){const nr=R[R.length-1];$('qt').textContent='Bobina salvata'+(g(nr,'id')?' · '+g(nr,'id'):'')+'. Scrivere adesso il tag NFC?';$('qy').textContent='📝 Scrivi il tag';$('qn').textContent='Più tardi';dq.showModal();$('qy').onclick=()=>{dq.close();$('qy').textContent='Sì';$('qn').textContent='No';scriviTag(nr)};$('qn').onclick=()=>{dq.close();$('qy').textContent='Sì';$('qn').textContent='No'}}}}
-$('ba').onclick=()=>form(null);
+$('ba').onclick=()=>{form(null);suggerimenti()};
+/* v1.8: suggerimenti mentre scrivi (non obbligatori) */
+const SUGG={marca:['Bambu Lab','Inslogic','Sunlu','Elegoo','eSun','Jayo','Kingroon','Creality','Sovol','Tecbears','Deeplee'],
+ materiale:['PLA','PETG','ABS','ASA','TPU','PLA CF','PETG CF','PLA Basic','PLA Matte','PLA Silk'],
+ tipo:['Basic','Matte','Silk','Plus','CF','UV','Fluo','Glow']};
+function suggerimenti(){const ff=$('ff');ff.querySelectorAll('datalist').forEach(x=>x.remove());
+ Object.keys(SUGG).forEach(k=>{const inp=ff.querySelector(`[data-k="${k}"]`);if(!inp)return;const seen={},out=[];
+  [...R.map(r=>String(g(r,k)??'').trim()),...SUGG[k]].forEach(v=>{const n=norm(v);if(v&&n&&!seen[n]){seen[n]=1;out.push(v)}});
+  const dl=document.createElement('datalist');dl.id='dl-'+k.replace(/\W/g,'');dl.innerHTML=out.sort((a,b)=>a.localeCompare(b,'it')).map(v=>`<option value="${v.replace(/"/g,'&quot;')}">`).join('');
+  ff.appendChild(dl);inp.setAttribute('list',dl.id);inp.setAttribute('autocomplete','off')})}
+/* v1.8: bobina nuova gia' compilata dal tipo scelto sulla bilancia */
+window.nuovaDaBilancia=st=>{form(null);const ff=$('ff'),tb=ff.querySelector('[data-k="tipo bobina"]');
+ if(tb&&st&&st.tp){const sel=ff.querySelector(`.tgf [data-tp="${CSS.escape(st.tp)}"]`);if(sel&&!sel.classList.contains('on'))sel.click();const c=document.getElementById('tcart');if(c&&!!c.checked!==!!st.ca){c.checked=!!st.ca;c.dispatchEvent(new Event('change',{bubbles:true}))}}
+ const b=$('blb');if(b&&!b.hidden)b.click();suggerimenti()};
 $('th').onclick=e=>{if(e.target.dataset.th)theme(e.target.dataset.th)};
 $('bs').onclick=()=>{renderTh();$('u').value=cfg.u;$('tk').value=cfg.t;const b=JSON.parse(LS.bak||'[]');
  $('bk').innerHTML=cfg.u?'Backup automatico: nuova scheda nello Sheet (max 1 l\'ora, tiene gli ultimi 3).':'<b>Backup sul telefono</b> (max 1 l\'ora):'+b.map((x,i)=>`<div><button data-b="${i}">Ripristina</button> ${new Date(x.t).toLocaleString('it')}</div>`).join('');ds.showModal()};

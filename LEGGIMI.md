@@ -78,3 +78,9 @@ Crediti: app sorgente "App Filamenti" creata con l'aiuto di Claude, dati da Open
 - "Importa i tipi" non crea piu' foto doppie nel Drive (riusa quella con lo stesso nome).
 - In ⚙ "🧹 Pulisci foto": sposta nel cestino del Drive le foto che nessun tipo usa, dopo conferma.
 - Backup automatici: ne restano al massimo 3.
+
+## v1.8 (01/01/2027) - serve il firmware v0.9.19
+- Il riquadro della bilancia mostra il netto anche per una bobina non in magazzino, col tipo scelto sul display.
+  Toccandolo: bobina nuova gia' compilata (tipo, cartone, filamento rimasto) oppure la scheda se e' gia' in magazzino.
+- Suggerimenti mentre scrivi in Marca, Materiale e Tipo (dalle tue bobine + un elenco base), non obbligatori.
+- Marca e altri testi si salvano senza spazi in piu'; l'elenco raggruppa le marche scritte in modo diverso (maiuscole/spazi).

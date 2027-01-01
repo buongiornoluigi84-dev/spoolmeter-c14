@@ -49,7 +49,10 @@
   const q=st.q>0?` <span class="dim">· ${st.q} in coda</span>`:'';
   if(st.g<20){el.innerHTML='⚖ <b>Piatto vuoto</b>'+q;return}
   const r=rigaId(st.id)||rigaTag(st.uid),gt=Math.round(st.g);
-  if(!r){el.innerHTML=`⚖ <b>${gt} g</b> <span class="dim">totali · bobina non riconosciuta</span>`+q;return}
+  el.dataset.act=r?'r'+r.row:'';
+  if(!r){const tr=+st.tr;
+   if(st.tp&&tr>=0){el.dataset.act='n';el.innerHTML=`⚖ <b>${Math.max(0,gt-tr)} g netti</b> <span class="dim">(${gt} − ${tr}) · ${st.tp}${st.ca?' + cartone':''} · <u>tocca per aggiungerla</u></span>`+q;return}
+   el.dataset.act='n';el.innerHTML=`⚖ <b>${gt} g</b> <span class="dim">totali · bobina non riconosciuta · <u>tocca per aggiungerla</u></span>`+q;return}
   const t=taraR(r);el.innerHTML=`⚖ <b>${t>=0?Math.max(0,gt-t)+' g netti':gt+' g totali'}</b> · ${nomeR(r)}`+q}
  // ---- tag che la bilancia non conosce: la bobina la cerco nel foglio ----
  function sconosciuta(){if(!st.uid||st.id||cerca[st.uid])return;cerca[st.uid]=1;const r=rigaTag(st.uid);if(!r||!String(g(r,'id')).trim())return;
@@ -80,6 +83,9 @@
   catch(e){avviso('Salvataggio non riuscito: le pesate restano sulla bilancia');$('st').textContent='errore ✗'}};
  $('pqx').onclick=async()=>{if(!confirm(`Scartare ${qShown.length} pesat${qShown.length===1?'a':'e'}? Non andranno nel foglio.`))return;dpq.close();await invia({c:'ack',n:qShown.length});avviso('Pesate scartate')};
  // ---- pulsanti ----
+ $('bll').onclick=()=>{const a=$('bll').dataset.act||'';if(!a||!st||st.g<20)return;
+  if(a==='n'){if(window.nuovaDaBilancia)nuovaDaBilancia(st);return}
+  const r=byRow(+a.slice(1));if(!r)return;const k=gk(r);if(GM[k]){dk=k;$('db').innerHTML=CARD([k,GM[k]]);dd.showModal()}else{form(r);suggerimenti()}};
  $('bbl').onclick=collega;$('blcb').onclick=collega;$('blcx').onclick=()=>{$('blc').hidden=true};
  if(navigator.bluetooth)$('blc').hidden=false;
  stato();
