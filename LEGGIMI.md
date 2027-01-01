@@ -84,3 +84,7 @@ Crediti: app sorgente "App Filamenti" creata con l'aiuto di Claude, dati da Open
   Toccandolo: bobina nuova gia' compilata (tipo, cartone, filamento rimasto) oppure la scheda se e' gia' in magazzino.
 - Suggerimenti mentre scrivi in Marca, Materiale e Tipo (dalle tue bobine + un elenco base), non obbligatori.
 - Marca e altri testi si salvano senza spazi in piu'; l'elenco raggruppa le marche scritte in modo diverso (maiuscole/spazi).
+
+## v1.9 (01/01/2027)
+- Toccando il riquadro verde, il filamento rimasto e' il netto calcolato dalla bilancia (totale - tara del tipo scelto sul display),
+  non piu' il peso lordo. Il tipo bobina si salva anche se la sua foto non viene trovata.

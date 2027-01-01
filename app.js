@@ -1,7 +1,7 @@
 /* PictoPrint Filamenti v1.0-alpha - logica dell'app.
    Basata sull'app sorgente "App Filamenti" (vedi cartella originale/), stesso comportamento.
    Dati dei filamenti: Open Filament Database (licenza MIT), nel file ofd.js. */
-const APP_VERSION='v1.8';
+const APP_VERSION='v1.9';
 const $=id=>document.getElementById(id),LS=localStorage;
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const FIELDS=[['Marca','marca'],['Materiale','materiale'],['Tipo','tipo'],['Colore','colore'],['Ø diametro (mm)','ø'],['Peso bobina (g)','peso bobina g'],['Filamento rimasto (g)','filamento rimasto g'],['Tipo bobina','tipo bobina'],['Posizione magazzino','posizione magazzino'],['Note','note'],['Allarme sotto (g)','allarme g'],['Peso bobina vuota (g)','peso vuota g']];
@@ -187,8 +187,12 @@ function suggerimenti(){const ff=$('ff');ff.querySelectorAll('datalist').forEach
   ff.appendChild(dl);inp.setAttribute('list',dl.id);inp.setAttribute('autocomplete','off')})}
 /* v1.8: bobina nuova gia' compilata dal tipo scelto sulla bilancia */
 window.nuovaDaBilancia=st=>{form(null);const ff=$('ff'),tb=ff.querySelector('[data-k="tipo bobina"]');
- if(tb&&st&&st.tp){const sel=ff.querySelector(`.tgf [data-tp="${CSS.escape(st.tp)}"]`);if(sel&&!sel.classList.contains('on'))sel.click();const c=document.getElementById('tcart');if(c&&!!c.checked!==!!st.ca){c.checked=!!st.ca;c.dispatchEvent(new Event('change',{bubbles:true}))}}
- const b=$('blb');if(b&&!b.hidden)b.click();suggerimenti()};
+ if(tb&&st&&st.tp){const sel=ff.querySelector(`.tgf [data-tp="${CSS.escape(st.tp)}"]`);if(sel&&!sel.classList.contains('on'))sel.click();const c=document.getElementById('tcart');if(c&&!!c.checked!==!!st.ca){c.checked=!!st.ca;c.dispatchEvent(new Event('change',{bubbles:true}))}
+  if(!sel)tb.value=st.tp+(st.ca?' + cartone':'')}                       /* v1.9: tipo salvato anche se la foto non c'e' */
+ const rq=ff.querySelector('[data-k="filamento rimasto g"]'),gt=Math.round(+st.g||0),tr=+st.tr;
+ if(rq){if(st.tp&&tr>=0){rq.value=Math.max(0,gt-tr);$('inf').textContent=`Filamento rimasto dalla bilancia: ${gt} − ${tr} (tara) = ${Math.max(0,gt-tr)} g`}   /* v1.9: il netto della bilancia */
+  else{const b=$('blb');if(b&&!b.hidden)b.click()}}
+ suggerimenti()};
 $('th').onclick=e=>{if(e.target.dataset.th)theme(e.target.dataset.th)};
 $('bs').onclick=()=>{renderTh();$('u').value=cfg.u;$('tk').value=cfg.t;const b=JSON.parse(LS.bak||'[]');
  $('bk').innerHTML=cfg.u?'Backup automatico: nuova scheda nello Sheet (max 1 l\'ora, tiene gli ultimi 3).':'<b>Backup sul telefono</b> (max 1 l\'ora):'+b.map((x,i)=>`<div><button data-b="${i}">Ripristina</button> ${new Date(x.t).toLocaleString('it')}</div>`).join('');ds.showModal()};
