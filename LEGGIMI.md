@@ -69,3 +69,7 @@ Crediti: app sorgente "App Filamenti" creata con l'aiuto di Claude, dati da Open
 ## v1.5 (31/12/2026)
 - Tolti i suggerimenti di Open Filament Database dal modulo della bobina: niente piu' elenco che cambia la marca.
   Il colore si scrive a mano e la tinta si sceglie col riquadro o col codice hex.
+
+## v1.6 (01/01/2027)
+- Nel modulo della bobina non c'e' piu' il campo "Colore" da scrivere: scegli la tinta col riquadro e la barra
+  (o il codice hex) e il nome (Giallo, Blu, Rosa...) si mette da solo. Le bobine gia' salvate tengono il loro nome.

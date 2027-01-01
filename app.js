@@ -1,7 +1,7 @@
 /* PictoPrint Filamenti v1.0-alpha - logica dell'app.
    Basata sull'app sorgente "App Filamenti" (vedi cartella originale/), stesso comportamento.
    Dati dei filamenti: Open Filament Database (licenza MIT), nel file ofd.js. */
-const APP_VERSION='v1.5';
+const APP_VERSION='v1.6';
 const $=id=>document.getElementById(id),LS=localStorage;
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const FIELDS=[['Marca','marca'],['Materiale','materiale'],['Tipo','tipo'],['Colore','colore'],['Ø diametro (mm)','ø'],['Peso bobina (g)','peso bobina g'],['Filamento rimasto (g)','filamento rimasto g'],['Tipo bobina','tipo bobina'],['Posizione magazzino','posizione magazzino'],['Note','note'],['Allarme sotto (g)','allarme g'],['Peso bobina vuota (g)','peso vuota g']];
@@ -135,6 +135,15 @@ on('click',e=>{const t=e.target,d=t.dataset;const o=t.closest('[data-o]');if(o){
 $('cf').onclick=e=>{const f=e.target.dataset.f;if(f){cf=cf===f?'':f;draw()}};
 $('ch').onclick=e=>{const d=e.target.dataset;if(d.t){trash=!trash}else if(d.m){mat=d.m;ty='';trash=false}draw()};$('q').oninput=draw;
 /* form nuovo / modifica */
+/* v1.6: nome del colore ricavato dalla tinta */
+function colName(hx){const m=/^#?([0-9a-f]{6})$/i.exec(hx||'');if(!m)return'';const n=parseInt(m[1],16),r=(n>>16&255)/255,g2=(n>>8&255)/255,b=(n&255)/255;
+ const mx=Math.max(r,g2,b),mn=Math.min(r,g2,b),l=(mx+mn)/2,d=mx-mn,s=d===0?0:d/(1-Math.abs(2*l-1));let h=0;
+ if(d){h=mx===r?((g2-b)/d)%6:mx===g2?(b-r)/d+2:(r-g2)/d+4;h*=60;if(h<0)h+=360}
+ if(l<0.12)return'Nero';if(l>0.9&&s<0.5)return'Bianco';
+ if(s<0.15)return l>0.82?'Bianco':(l>0.6?'Argento':'Grigio');
+ if(h>=15&&h<50&&l<0.38)return'Marrone';
+ if(h>=40&&h<58&&s<0.85&&l<0.55)return'Oro';
+ if(h<15||h>=345)return l>0.7?'Rosa':'Rosso';if(h<40)return'Arancione';if(h<68)return'Giallo';if(h<170)return'Verde';if(h<200)return'Azzurro';if(h<255)return'Blu';if(h<320)return'Viola';return'Rosa'}
 function form(r){const val=k=>$('ff').querySelector(`[data-k="${k}"]`);$('dt').textContent=r?'Modifica bobina'+(g(r,'id')?' · '+g(r,'id'):''):'Nuova bobina';
  const init=r?dc(r):'#999999',cur=r?String(g(r,'tipo bobina')):'';
  const grp=r?R.filter(x=>gk(x)===gk(r)&&(num(x,'filamento rimasto g')>0||x===r)).sort((x,y)=>num(y,'filamento rimasto g')-num(x,'filamento rimasto g')):[];
@@ -142,14 +151,14 @@ function form(r){const val=k=>$('ff').querySelector(`[data-k="${k}"]`);$('dt').t
  const posField=(r,grp)=>grp.length>1?grp.map((x,j)=>`<div style="margin-top:4px"><span class="m">Bobina ${j+1} · ${num(x,'filamento rimasto g')} g</span>${ps(g(x,'posizione magazzino'),'data-pos="'+x.row+'"')}</div>`).join(''):ps(r?g(r,'posizione magazzino'):'','data-k="posizione magazzino"');
  const sel=v=>tipoGrid(v);
  $('ff').innerHTML=FIELDS.map(([l,k],i)=>`<div class="${i>=7?'w':''}"><label>${l}</label>${k==='tipo bobina'?sel(cur):k==='posizione magazzino'?posField(r,grp):`<input data-k="${k}" value="${r?g(r,k):k==='ø'?1.75:k.startsWith('peso b')&&!k.includes('vuota')?1000:''}">`}</div>`).join('')
-  +`<div class="w"><label>Colore fisico (tocca il riquadro per sceglierlo, oppure scrivi il codice HEX)</label><div style="display:flex;gap:8px"><label id="cw" style="flex:1;height:64px;border-radius:10px;border:1px solid var(--line);position:relative;overflow:hidden"><input type="color" id="nc" style="opacity:0;position:absolute;inset:0;width:100%;height:100%;padding:0"></label><input id="hx" maxlength="7" placeholder="#RRGGBB" style="width:120px"></div></div><div class="w"><label>Peso sulla bilancia (g)</label><div style="display:flex;gap:8px"><input type="number" id="bl" placeholder="calcola il rimasto" style="flex:1"><button id="blb" type="button">⚖ Prendi dalla bilancia</button></div></div>`;
+  +`<div class="w"><label>Colore (tocca il riquadro e scegli la tinta con la barra, oppure scrivi il codice HEX)</label><div style="display:flex;gap:8px"><label id="cw" style="flex:1;height:64px;border-radius:10px;border:1px solid var(--line);position:relative;overflow:hidden"><input type="color" id="nc" style="opacity:0;position:absolute;inset:0;width:100%;height:100%;padding:0"></label><input id="hx" maxlength="7" placeholder="#RRGGBB" style="width:120px"></div><div id="cn" class="m" style="margin-top:4px"></div></div><div class="w"><label>Peso sulla bilancia (g)</label><div style="display:flex;gap:8px"><input type="number" id="bl" placeholder="calcola il rimasto" style="flex:1"><button id="blb" type="button">⚖ Prendi dalla bilancia</button></div></div>`;
  $('blb').onclick=()=>{if(!(window.BLE&&BLE.on)){avviso('Collega prima la bilancia con ⚖');return}if(!(BLE.g>20)){avviso('Appoggia la bobina sulla bilancia');return}$('bl').value=Math.round(BLE.g);$('bl').dispatchEvent(new Event('input',{bubbles:true}))};
- let cd=0;const setC=(v,fh)=>{$('nc').value=v;$('cw').style.background=v;if(!fh)$('hx').value=v};setC(init);
+ let cd=0;const setC=(v,fh,man)=>{$('nc').value=v;$('cw').style.background=v;if(!fh)$('hx').value=v;const ci=val('colore');if(man&&ci)ci.value=colName(v);$('cn').textContent=ci&&ci.value?'Nome del colore: '+ci.value:'Scegli la tinta: il nome si mette da solo.'};{const ci=val('colore');if(ci)ci.closest('div').style.display='none'}setC(init);
  $('sg').innerHTML='';$('inf').textContent='Scrivi marca, materiale e colore. Scegli il tipo bobina per la tara.';dn.showModal();
  $('ff').oninput=e=>{const kk=e.target.dataset.k;
   if(kk==='tipo bobina'){const t=e.target.value,sb=splitTb(t),tf=tareFor(t);$('ff').querySelectorAll('.tpo').forEach(b=>b.classList.toggle('on',b.dataset.tp===sb.base));val('peso vuota g').value='';$('inf').textContent=tf!==''?'Tara dal tipo: '+(sb.cart?tareBase(sb.base)+' + '+cartPeso()+' (cartone) = ':'')+tf+' g. Il campo "Peso bobina vuota" serve solo se questa bobina pesa diversamente dal suo tipo.':'Questo tipo non ha ancora il peso: scrivilo in Tipi bobina, oppure qui sotto.';const bl=$('bl');if(bl&&bl.value)bl.dispatchEvent(new Event('input',{bubbles:true}));return}
-  if(e.target.id==='nc'){setC(e.target.value);cd=1;return}
-  if(e.target.id==='hx'){const v=e.target.value.trim(),w=(v[0]==='#'?v:'#'+v).toLowerCase();if(okhex(w)){setC(w,1);cd=1}return}
+  if(e.target.id==='nc'){setC(e.target.value,0,1);cd=1;return}
+  if(e.target.id==='hx'){const v=e.target.value.trim(),w=(v[0]==='#'?v:'#'+v).toLowerCase();if(okhex(w)){setC(w,1,1);cd=1}return}
   if(e.target.id==='bl'||kk==='peso vuota g'){const bl=$('bl');if(!bl.value)return;const ta=taraForm(val);if(ta<0){$('inf').textContent='Scegli il tipo bobina (o scrivi il peso vuota) per calcolare il filamento rimasto.';return}const v=Math.round(+bl.value-ta);if(v>=0){val('filamento rimasto g').value=v;$('inf').textContent=`Filamento rimasto: ${bl.value} − ${ta} (tara) = ${v} g`}return}
  };
  $('sg').onclick=e=>{const b=e.target.closest('.s');if(!b)return;if(b.dataset.rs){val('colore').dispatchEvent(new Event('input',{bubbles:true}));return}const o=JSON.parse($('sg').dataset.s)[b.dataset.i];val('marca').value=o[0];val('materiale').value=o[1];val('colore').value=o[3];val('tipo').value=o[2].replace(new RegExp(o[1].replace(/[+]/g,'\\+'),'i'),'').replace(/\s+/g,' ').trim();if(o[4]){setC(o[4]);cd=1}

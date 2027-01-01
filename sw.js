@@ -1,6 +1,6 @@
 // PictoPrint Filamenti - service worker: tiene l'app in memoria per aprirla anche senza rete.
 // I dati del foglio Google (script.google.com) NON passano da qui: vanno sempre in rete.
-const CACHE = 'pf-v1.5';
+const CACHE = 'pf-v1.6';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'tipi.js', 'mobile.js', 'ble.js', 'nfc.js', 'ofd.js', 'manifest.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
